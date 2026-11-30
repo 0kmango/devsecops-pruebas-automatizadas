@@ -1,11 +1,6 @@
 pipeline {
     agent any
 
-    tools {
-        // Herramienta configurada en "Global Tool Configuration"
-        sonar 'SonarQubeScanner'
-    }
-
     environment {
         IMAGE      = 'devsecops-app'
         APP_NAME   = 'devsecops-app'
@@ -33,8 +28,15 @@ pipeline {
         stage('Analyze') {
             steps {
                 echo '== Analisis estatico de calidad y seguridad con SonarQube =='
-                withSonarQubeEnv('SonarQube') {
-                    sh 'sonar-scanner -Dsonar.projectBaseDir=. -Dsonar.host.url=$SONAR_HOST'
+                withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
+                    sh '''
+                        docker run --rm \
+                            -v "$WORKSPACE":/usr/src -w /usr/src \
+                            -e SONAR_HOST_URL="$SONAR_HOST" \
+                            -e SONAR_TOKEN="$SONAR_TOKEN" \
+                            sonarsource/sonar-scanner-cli:5 \
+                            -Dsonar.projectBaseDir=/usr/src
+                    '''
                 }
             }
         }
@@ -49,12 +51,20 @@ pipeline {
                     sleep 10
 
                     echo "--- OWASP Dependency-Check ---"
+                    # Se extraen los metadatos de los paquetes instalados para que
+                    # Dependency-Check pueda identificarlos y buscar sus CVEs.
+                    docker rm -f dc-app-copy >/dev/null 2>&1 || true
+                    docker create --name dc-app-copy $IMAGE:latest >/dev/null
+                    mkdir -p "$WORKSPACE/site-packages"
+                    docker cp dc-app-copy:/usr/local/lib/python3.8/site-packages/. "$WORKSPACE/site-packages/"
+                    docker rm dc-app-copy >/dev/null
+
                     docker run --rm \
-                        -v "$WORKSPACE":/src \
+                        -v "$WORKSPACE/site-packages":/src \
                         -v "$WORKSPACE/reports":/report \
                         -v /home/kali/dc-data:/usr/share/dependency-check/data \
-                        owasp/dependency-check:latest \
-                        --scan /src \
+                        owasp/dependency-check:11.1.0 \
+                        --scan /src --noupdate --enableExperimental \
                         --project devsecops-pruebas-automatizadas \
                         --format HTML --format JSON \
                         --out /report \

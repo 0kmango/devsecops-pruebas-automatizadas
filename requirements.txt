@@ -1,12 +1,14 @@
-# requirements.txt - Dependencias del proyecto (guía 3.2.3)
-#
-# La aplicación base (app.py) solo usa la biblioteca estándar de Python, por lo
-# que no necesita dependencias de ejecución. Aquí se declaran las dependencias
-# de desarrollo para que Jenkins y GitHub Actions puedan instalar un entorno
-# limpio y ejecutar la suite de pruebas automatizadas.
+# Dependencias intencionalmente antiguas (vulnerables) para el laboratorio
+# DevSecOps (guía 3.2.2). NO usar en producción.
+Flask==1.0
+Jinja2==2.10
+MarkupSafe==2.0.1
+Werkzeug==0.14.1
+itsdangerous==0.24
+click==6.7
+requests==2.19.1
+PyYAML==3.13
 
-# Pruebas automatizadas
-pytest>=8.0.0
-
-# Reporte de cobertura (opcional, útil para el informe de la evaluación)
-pytest-cov>=5.0.0
+# Herramientas de prueba
+pytest==7.4.4
+pytest-cov==4.1.0

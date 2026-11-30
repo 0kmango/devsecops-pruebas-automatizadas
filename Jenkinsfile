@@ -2,9 +2,8 @@ pipeline {
     agent any
 
     tools {
-        // Herramientas instaladas desde "Global Tool Configuration"
+        // Herramienta configurada en "Global Tool Configuration"
         sonar 'SonarQubeScanner'
-        dependencyCheck 'DependencyCheck'
     }
 
     environment {

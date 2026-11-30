@@ -51,16 +51,10 @@ pipeline {
                     sleep 10
 
                     echo "--- OWASP Dependency-Check ---"
-                    # Se extraen los metadatos de los paquetes instalados para que
-                    # Dependency-Check pueda identificarlos y buscar sus CVEs.
-                    docker rm -f dc-app-copy >/dev/null 2>&1 || true
-                    docker create --name dc-app-copy $IMAGE:latest >/dev/null
-                    mkdir -p "$WORKSPACE/site-packages"
-                    docker cp dc-app-copy:/usr/local/lib/python3.8/site-packages/. "$WORKSPACE/site-packages/"
-                    docker rm dc-app-copy >/dev/null
-
+                    # Se analizan los metadatos de los paquetes Python instalados
+                    # (cache local preparada con pip install -r requirements.txt).
                     docker run --rm \
-                        -v "$WORKSPACE/site-packages":/src \
+                        -v /home/kali/pysite:/src:ro \
                         -v "$WORKSPACE/reports":/report \
                         -v /home/kali/dc-data:/usr/share/dependency-check/data \
                         owasp/dependency-check:11.1.0 \
